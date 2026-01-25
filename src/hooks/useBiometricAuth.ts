@@ -49,3 +49,20 @@ export function useBiometricAuth() {
 
   return { isSupported, isAuthenticating, error, register, authenticate };
 }
+
+
+/**
+ * Safari Face ID / Touch ID timing fix:
+ * navigator.credentials.create() must be called in the same call stack as
+ * the user gesture on Safari. If the call crosses an async boundary (e.g.
+ * awaiting a fetch to get the challenge), Safari rejects with NotAllowedError.
+ *
+ * Fix: pre-fetch the challenge on page load and cache it. On button click,
+ * call credentials.create() immediately with the cached challenge, then POST
+ * the attestation asynchronously.
+ */
+export const SAFARI_WEBAUTHN_NOTES = {
+  preFetchChallenge: true,
+  rpIdMustMatchOrigin: true,
+  noAsyncBeforeCreate: true,
+} as const;
